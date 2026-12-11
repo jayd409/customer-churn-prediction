@@ -1,31 +1,61 @@
 # Customer Churn Prediction
 
-Predicts customer churn for 4,000 telecom customers using logistic regression trained from scratch. Identifies that Month-to-Month contracts have 35% churn vs. 3% for 2-Year contracts, enabling targeted retention strategies.
+Losing a customer costs far more than keeping one. This model ranks every customer by how likely they are to leave, explains what drives that risk, and gives the retention team a prioritised list to call first.
 
-## Business Question
-Which customers are most likely to churn, and what contract/behavioral factors drive churn risk?
+**Live case study:** https://jayd409.github.io/projects/customer-churn-prediction/
 
-## Key Findings
-- 4,000 telecom customers analyzed with 20% overall churn rate
-- Month-to-Month contracts show 35% churn vs. 3% for 2-Year contracts—11x higher risk
-- Key churn drivers: no tech support (2.1x risk), month-to-month plan, tenure <6 months
-- Model achieves 82% accuracy and 0.89 AUC; top 500 high-risk customers capture 65% of future churn
+## Business question
+Which customers are most likely to cancel, and what drives that risk?
 
-## How to Run
+## Approach
+- Engineers features from plan, tenure, contract value, usage, support tickets, NPS and payment delays.
+- Trains a logistic regression from scratch (NumPy gradient descent) on 80% of customers and evaluates on the held-out 20%.
+- Ranks every customer by churn probability and assigns risk tiers by rank (top 10% High, next 20% Medium).
+- Uses SQL to profile churn by plan, tenure band and churned-vs-retained behaviour.
+
+## Key results
+- 4,000 customers with a 20.7% churn rate.
+- Test AUC 0.754. The riskiest 20% of test customers contain 39% of all churners, and 38% of that list churns, about twice the base rate.
+- Churn is concentrated in the Starter plan (35.0%) versus Pro (7.4%) and Enterprise (3.3%).
+- Customers in their first year churn at 35.3%, versus 4.5% after three years.
+- Accuracy at a 0.5 cut-off is not used as a headline metric: with this class balance it is no better than always predicting "stays".
+
+## Data
+Simulated with a fixed random seed, so every run produces identical results.
+
+## How to run
+Requires Python 3.9 or newer.
+
 ```bash
-pip install pandas numpy matplotlib seaborn scikit-learn
-python3 main.py
+git clone https://github.com/jayd409/customer-churn-prediction.git
+cd customer-churn-prediction
+pip install -r requirements.txt
+python main.py
 ```
-Open `outputs/churn_dashboard.html` in your browser.
 
-## Project Structure
-- **src/churn_data.py** - Generates customer profiles with tenure, plan, and engagement metrics
-- **src/features.py** - Normalizes and engineers features for logistic regression
-- **src/model.py** - Implements logistic regression from scratch
-- **src/churn_charts.py** - Visualizes churn probability, feature importance, and risk tiers
+Then open `outputs/churn_dashboard.html` in a browser.
 
-## Tech Stack
-Python, Pandas, NumPy, Matplotlib, Seaborn, Scikit-learn
+## Outputs
+- `outputs/churn_dashboard.html`
+- `outputs/churn_predictions.csv`
+- `outputs/data.db` (SQLite database)
+
+## Project structure
+```
+.gitignore
+main.py
+requirements.txt
+src/churn_charts.py
+src/churn_data.py
+src/database.py
+src/features.py
+src/model.py
+src/recommend.py
+src/utils.py
+```
+
+## Tech stack
+Python, pandas, NumPy, SQLite, Matplotlib, Seaborn
 
 ## Author
-Jay Desai · [jayd409@gmail.com](mailto:jayd409@gmail.com) · [Portfolio](https://jayd409.github.io)
+Jay Desai · [desai.p.jay@gmail.com](mailto:desai.p.jay@gmail.com) · [Portfolio](https://jayd409.github.io) · [GitHub](https://github.com/jayd409)

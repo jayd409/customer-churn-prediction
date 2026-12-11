@@ -3,7 +3,7 @@ import numpy as np
 import pandas as pd
 from utils import make_html
 
-def build_dashboard(df, theta, feature_names, y_test, proba_test):
+def build_dashboard(df, theta, feature_names, y_test, proba_test, auc_value, capture_top20):
     charts = []
 
     # 1. Churn risk donut
@@ -18,7 +18,7 @@ def build_dashboard(df, theta, feature_names, y_test, proba_test):
 
     # 2. Feature importance
     fig, ax = plt.subplots(figsize=(8, 5))
-    importance = np.abs(theta)
+    importance = np.abs(theta[1:])  # skip the intercept
     importance = importance / importance.sum() * 100
     sorted_idx = np.argsort(importance)
     ax.barh(np.array(feature_names)[sorted_idx], importance[sorted_idx], color='#8b5cf6')
@@ -71,8 +71,8 @@ def build_dashboard(df, theta, feature_names, y_test, proba_test):
     kpis = [
         ('Total Customers', f"{len(df):,}"),
         ('Churn Rate', f"{df['churned'].mean():.1%}"),
-        ('High Risk', f"{(df['risk'] == 'High').sum()}"),
-        ('Model Accuracy', f"{(np.round(proba_test) == y_test).mean():.1%}")
+        ('Test AUC', f"{auc_value:.3f}"),
+        ('Churners in Top-20% Risk List', f"{capture_top20:.0%}")
     ]
 
     html = make_html(charts, 'Customer Churn Prediction', kpis)

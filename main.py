@@ -25,18 +25,28 @@ proba = predict(X_te, theta, mean, std)
 preds = (proba >= 0.5).astype(int)
 
 acc = (preds == y_te).mean()
+baseline = max(y_te.mean(), 1 - y_te.mean())   # always predict the majority class
 auc = auc_score(y_te, proba)
 
+# Retention teams act on a ranked list, so measure how many churners the
+# riskiest 20% of test customers contain.
+top = np.argsort(proba)[::-1][: int(len(proba) * 0.2)]
+capture_top20 = y_te[top].sum() / y_te.sum()
+precision_top20 = y_te[top].mean()
+
 print("Customer Churn Prediction")
-print(f"  Customers   : {len(df):,}")
-print(f"  Churn Rate  : {y.mean():.1%}")
-print(f"  Accuracy    : {acc:.1%}")
-print(f"  AUC         : {auc:.3f}")
+print(f"  Customers          : {len(df):,}")
+print(f"  Churn Rate         : {y.mean():.1%}")
+print(f"  Test AUC           : {auc:.3f}")
+print(f"  Accuracy @0.5      : {acc:.1%}  (majority-class baseline {baseline:.1%})")
+print(f"  Top-20% risk list  : catches {capture_top20:.0%} of churners, {precision_top20:.0%} of the list churns")
 
 # Score full dataset
 all_proba = predict(X, theta, mean, std)
 df['churn_prob'] = all_proba.round(4)
-df['risk'] = pd.cut(all_proba, bins=[0,.4,.7,1], labels=['Low','Medium','High'])
+# Risk tiers by rank: top 10% High, next 20% Medium, rest Low
+pct_rank = pd.Series(all_proba).rank(pct=True, method='first').values
+df['risk'] = pd.cut(pct_rank, bins=[0, 0.7, 0.9, 1.0], labels=['Low', 'Medium', 'High'])
 df = add_recommendations(df)
 
 save_to_db(df, 'customers')
@@ -54,5 +64,5 @@ print(r3.to_string(index=False))
 
 df.to_csv('outputs/churn_predictions.csv', index=False)
 
-build_dashboard(df, theta, feature_names, y_te, proba)
+build_dashboard(df, theta, feature_names, y_te, proba, auc, capture_top20)
 print("\nDone — open outputs/churn_dashboard.html")

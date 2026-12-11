@@ -28,7 +28,7 @@ def make_html(charts, title, kpis=None):
     for name, fig in charts:
         cards += f'<div class="card"><p>{name}</p><img src="data:image/png;base64,{to_base64(fig)}"/></div>'
 
-    return f"""<!DOCTYPE html><html><head><title>{title}</title>
+    return f"""<!DOCTYPE html><html><head><meta charset="utf-8"><title>{title}</title>
 <style>
 body{{font-family:Arial,sans-serif;background:#f4f6f9;margin:0;padding:24px;color:#222}}
 h1{{color:#1e3a5f;border-left:4px solid #3b82f6;padding-left:10px}}
@@ -42,5 +42,5 @@ h1{{color:#1e3a5f;border-left:4px solid #3b82f6;padding-left:10px}}
 .card img{{width:100%}}
 </style></head><body>
 <h1>{title}</h1>{kpi_html}<div class="grid">{cards}</div>
-<p style="margin-top:24px;color:#999;font-size:.8rem">Jay Desai | jayd409@gmail.com</p>
+<p style="margin-top:24px;color:#999;font-size:.8rem">Jay Desai | desai.p.jay@gmail.com</p>
 </body></html>"""
