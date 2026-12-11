@@ -35,5 +35,5 @@ def auc_score(y_true, y_pred):
     tpr = np.cumsum(y_sorted) / n_pos
     fpr = np.cumsum(1 - y_sorted) / n_neg
 
-    auc = np.trapz(tpr, fpr)
+    auc = (np.trapezoid if hasattr(np, 'trapezoid') else np.trapz)(tpr, fpr)
     return auc
